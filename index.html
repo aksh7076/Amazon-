@@ -134,7 +134,7 @@ select.mini{width:auto;margin:0;min-height:36px}
 <div id="modal"></div>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-const KEY="dhaga_app_v2",DEL=79,FREE=999,SIZES=["S","M","L","XL"],STATUS=["Placed","Confirmed","Shipped","Delivered"],CATS=["Men","Women","Ethnic","Streetwear"];
+const KEY="dhaga_app_v3",DEL=79,FREE=999,SIZES=["S","M","L","XL"],STATUS=["Placed","Confirmed","Shipped","Delivered"],CATS=["Men","Women","Ethnic","Streetwear"];
 const RAZORPAY_KEY_ID="";
 const $=s=>document.querySelector(s);
 let delArm=null,slideDir=0,S,view="store",cat="All",q="",modal=null,msel=null,adm="orders",tq="",topen=null,err="",note="",last=null,
@@ -143,7 +143,6 @@ const money=n=>"₹"+Math.round(+n||0).toLocaleString("en-IN");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=p=>p+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).slice(2,4).toUpperCase();
 const normP=p=>String(p||"").replace(/\D/g,"").slice(-10);
-const pic=id=>"https://images.unsplash.com/photo-"+id+"?auto=format&fit=crop&w=600&q=80";
 const ago=d=>{const x=new Date();x.setDate(x.getDate()-d);return x.toISOString()};
 const fmtD=s=>new Date(s).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
 
@@ -154,31 +153,34 @@ function totals(items){
   return {sub,save,del,total:sub+del};
 }
 function mkOrder(products,o){
-  const items=o.lines.map(([id,size,qty])=>{const p=products.find(x=>x.id===id);return{id,name:p.name,size,qty,price:p.price,mrp:p.mrp}});
+  const items=o.lines.map(([id,size,qty])=>{
+    const p=products.find(x=>x.id===id)||products[0];
+    return{id:p.id,name:p.name,size,qty,price:p.price,mrp:p.mrp};
+  });
   const t=totals(items);
   return {id:o.id,name:o.name,phone:o.phone,address:o.addr,items,...t,pay:o.pay,
     pstatus:o.pay==="Online"||o.status==="Delivered"?"Paid":"Pending",status:o.status,date:ago(o.days)};
 }
 function seed(){
   const products=[
-    ["P1","Hand-Block Cotton Kurta","Ethnic",1299,1999,"Indigo","1583391733956-6c78276477e2"],
-    ["P2","Chikankari Anarkali Set","Ethnic",2499,3499,"Ivory","1490481651871-ab68de25d43d"],
-    ["P3","Printed Rayon Maxi Dress","Women",1499,2299,"Teal","1515886657613-9f3515b0c78f"],
-    ["P4","Flared Palazzo Pants","Women",999,1499,"Beige","1594633312681-425c7b97ccd1"],
-    ["P5","Slim Fit Linen Shirt","Men",1099,1699,"Cream","1602810318383-e386cc2a3ccf"],
-    ["P6","Stretch Denim Jeans","Men",1799,2499,"Dark Blue","1541099649105-f69ad21f3246"],
-    ["P7","Heavyweight Hoodie","Streetwear",1399,1899,"Grey","1556821840-3a63f95609a7"],
-    ["P8","Oversized Graphic Tee","Streetwear",599,899,"Black","1521572163474-6864f9cf17ab"],
-    ["P9","Cargo Joggers","Streetwear",1299,1799,"Olive","1552374196-1ab2a1c593e8"],
-    ["P10","Quilted Bomber Jacket","Men",2199,2999,"Olive","1551028719-00167b16eac5"]
-  ].map(([id,name,cat,price,mrp,color])=>({id,name,cat,price,mrp,color,img:"",stock:20}));
+    {id:"P1",name:"The Original Graphic Oversized Tee",cat:"Streetwear",price:999,mrp:1499,color:"Beige",img:"image/IMG_7188e3f4-dc1c-42cc-aef1-6a4eeaee9016.jpg",stock:20},
+    {id:"P2",name:"Embroidered Anarkali Suit Set",cat:"Ethnic",price:2899,mrp:3999,color:"Peach",img:"image/IMG_308057c1-b7f1-465f-941b-36cd72cce357.jpg",stock:20},
+    {id:"P3",name:"Striped Tunic & Wide Palazzo Set",cat:"Ethnic",price:1699,mrp:2399,color:"Charcoal & Maroon",img:"image/IMG_43b47d1a-d73a-4b98-a4b3-37e7cf295286.jpg",stock:20},
+    {id:"P4",name:"Printed Tiered Maxi Kurti",cat:"Ethnic",price:1899,mrp:2699,color:"Black",img:"image/IMG_552821f2-c840-4733-b713-fc7fc18a90b5.jpg",stock:20},
+    {id:"P5",name:"Slim Fit Embroidered Linen Shirt",cat:"Men",price:1199,mrp:1799,color:"Cream",img:"image/IMG_7f233fd1-cf84-43ca-9f4a-fb4e9b379c2a.webp",stock:20},
+    {id:"P6",name:"Heavyweight Drop-Shoulder Hoodie",cat:"Streetwear",price:1599,mrp:2299,color:"Black",img:"image/IMG_b068cbc0-ac01-4ce3-8b05-6061baa72e1e.jpg",stock:20},
+    {id:"P7",name:"Baggy Utility Cargo Joggers",cat:"Streetwear",price:1399,mrp:1999,color:"Black",img:"image/IMG_c02d2c50-dbaa-49b5-b408-5bedb2e55a1c.jpg",stock:20},
+    {id:"P8",name:"Quilted Bomber Jacket",cat:"Men",price:2199,mrp:2999,color:"Grey",img:"image/IMG_efccad9d-9d67-40e4-91f4-ede0455eade3.jpg",stock:20},
+    {id:"P9",name:"Classic Festive Kurta Pyjama Set",cat:"Ethnic",price:1499,mrp:2199,color:"White",img:"image/IMG_fa59694c-cf18-4258-b9c8-92976f27ee23.jpg",stock:20},
+    {id:"P10",name:"Hand-Block Festive Edit",cat:"Ethnic",price:1299,mrp:1999,color:"Indigo",img:"image/pexels-addy-bronzzz-264850064-17585738.jpg",stock:20}
+  ];
   const orders=[
-    {id:"DHG-20411",name:"Priya Sharma",phone:"9876543210",addr:"14 MG Road, Pune 411001",lines:[["P1","M",1],["P8","L",2]],pay:"Online",status:"Delivered",days:20},
+    {id:"DHG-20411",name:"Priya Sharma",phone:"9876543210",addr:"14 MG Road, Pune 411001",lines:[["P2","M",1],["P1","L",1]],pay:"Online",status:"Delivered",days:20},
     {id:"DHG-20427",name:"Rahul Verma",phone:"9812345678",addr:"B-22 Sector 62, Noida 201301",lines:[["P3","M",1]],pay:"COD",status:"Delivered",days:14},
-    {id:"DHG-20439",name:"Ananya Iyer",phone:"9943012345",addr:"7 Lake View Road, Chennai 600028",lines:[["P4","S",1],["P7","L",1]],pay:"Online",status:"Delivered",days:9},
-    {id:"DHG-20452",name:"Mohammed Imran",phone:"9700123456",addr:"45 Charminar Lane, Hyderabad 500002",lines:[["P6","L",2]],pay:"COD",status:"Shipped",days:3},
+    {id:"DHG-20439",name:"Ananya Iyer",phone:"9943012345",addr:"7 Lake View Road, Chennai 600028",lines:[["P4","S",1],["P6","L",1]],pay:"Online",status:"Delivered",days:9},
+    {id:"DHG-20452",name:"Mohammed Imran",phone:"9700123456",addr:"45 Charminar Lane, Hyderabad 500002",lines:[["P7","L",2]],pay:"COD",status:"Shipped",days:3},
     {id:"DHG-20460",name:"Sneha Reddy",phone:"9848098480",addr:"302 Jubilee Hills, Hyderabad 500033",lines:[["P2","M",1]],pay:"Online",status:"Return Requested",days:10},
-    {id:"DHG-20471",name:"Karan Mehta",phone:"9898011223",addr:"21 Vastrapur, Ahmedabad 380015",lines:[["P10","L",1]],pay:"COD",status:"Placed",days:0}
+    {id:"DHG-20471",name:"Karan Mehta",phone:"9898011223",addr:"21 Vastrapur, Ahmedabad 380015",lines:[["P8","L",1]],pay:"COD",status:"Placed",days:0}
   ].map(o=>mkOrder(products,o));
   const sneha=orders.find(o=>o.id==="DHG-20460");
   return {
@@ -190,10 +192,6 @@ function seed(){
 function load(){
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!S.products){S=seed();save()}
-  const pz=S.products.find(p=>p.id==="P1");
-  if(pz&&!pz.img&&!S.p1Photo){pz.img="https://images.pexels.com/photos/17585738/pexels-photo-17585738.jpeg";S.p1Photo=1;save()}
-  const p5=S.products.find(p=>p.id==="P5");
-  if(p5&&!S.p5Color){p5.color="Cream";S.p5Color=1;save()}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -216,426 +214,18 @@ function kpis(){
   return {gross,refunds,net:gross-refunds,n:S.orders.length,cod:S.orders.filter(o=>o.pstatus==="COD Pending").reduce((s,o)=>s+o.total,0),pend:S.returns.filter(r=>r.status==="Requested").length};
 }
 
-const HEX={Indigo:"#3b4a8c",Ivory:"#efe4cc",Teal:"#2a8c85",Beige:"#d8c3a0","Sky Blue":"#8ec5e8",Cream:"#efe6d0","Dark Blue":"#24355e",Grey:"#9a9a9a",Black:"#262626",Olive:"#6b7140",Red:"#a8322d",Mustard:"#d9a441",Maroon:"#6e1e2b"};
+const HEX={Indigo:"#3b4a8c",Ivory:"#efe4cc",Peach:"#e8b49a","Charcoal & Maroon":"#5a2b32",Teal:"#2a8c85",Beige:"#d8c3a0",White:"#f6f4ef","Sky Blue":"#8ec5e8",Cream:"#efe6d0","Dark Blue":"#24355e",Grey:"#9a9a9a",Black:"#262626",Olive:"#6b7140",Red:"#a8322d",Mustard:"#d9a441",Maroon:"#6e1e2b"};
 function shape(cat){
   if(cat==="Men")return '<path d="M42 28 Q60 40 78 28 L104 46 L96 72 L86 66 L86 148 L34 148 L34 66 L24 72 L16 46Z"/>';
   if(cat==="Streetwear")return '<path d="M40 30 Q60 4 80 30 L104 50 L96 74 L86 68 L86 150 L34 150 L34 68 L24 74 L16 50Z"/>';
   return '<path d="M50 22 Q60 34 70 22 L80 34 L98 150 L22 150 L40 34Z"/>';
 }
 function art(p,big){
-  if(p.img)return `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy" onerror="this.removeAttribute('src');this.style.background='#f1eadc'" style="width:100%;aspect-ratio:${big?'4/3':'3/4'};object-fit:cover;display:block;border-radius:10px">`;
+  if(p.img)return `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='grid'" style="width:100%;aspect-ratio:${big?'4/3':'3/4'};object-fit:cover;display:block;border-radius:10px"><div class="art${big?' big':''}" role="img" aria-label="${esc(p.name)}" style="display:none"><svg viewBox="0 0 120 160" aria-hidden="true"><ellipse cx="60" cy="154" rx="34" ry="5" fill="#000" opacity=".15"/><g fill="${HEX[p.color]||"#b58b5a"}" stroke="rgba(0,0,0,.2)" stroke-width="1">${shape(p.cat)}</g><rect x="34" y="44" width="8" height="90" rx="4" fill="#fff" opacity=".22"/></svg></div>`;
   const c=HEX[p.color]||"#b58b5a";
   return `<div class="art${big?' big':''}" role="img" aria-label="${esc(p.name)}"><svg viewBox="0 0 120 160" aria-hidden="true"><ellipse cx="60" cy="154" rx="34" ry="5" fill="#000" opacity=".15"/><g fill="${c}" stroke="rgba(0,0,0,.2)" stroke-width="1">${shape(p.cat)}</g><rect x="34" y="44" width="8" height="90" rx="4" fill="#fff" opacity=".22"/></svg></div>`;
 }
 
 /* ---------- Store ---------- */
 function grid(){
-  const l=S.products.filter(p=>(cat==="All"||p.cat===cat)&&(!q||(p.name+" "+p.color+" "+p.cat).toLowerCase().includes(q.toLowerCase())));
-  if(!l.length)return '<p class="muted">No products found. Try another search.</p>';
-  return l.map((p,i)=>{
-    const off=p.mrp>p.price?Math.round((1-p.price/p.mrp)*100):0;
-    return `<button class="card" data-a="open" data-id="${p.id}" style="animation-delay:${i*60}ms">${art(p)}${off?`<span class="badge">${off}% OFF</span>`:""}<p class="nm">${esc(p.name)}</p><p class="pr">${money(p.price)}${off?`<s>${money(p.mrp)}</s>`:""}</p></button>`;
-  }).join("");
-}
-function vStore(){
-  return `<input id="q" placeholder="Search kurta, jeans, hoodie…" value="${esc(q)}" aria-label="Search products">
-  <div class="chips">${["All",...CATS].map(c=>`<button class="chip" aria-pressed="${c===cat}" data-a="cat" data-v="${c}">${c}</button>`).join("")}</div>
-  <div class="grid" id="grid">${grid()}</div>`;
-}
-let revealRect=null;
-function revealStyle(r){return `--t:${r.t}px;--r:${r.r}px;--b:${r.b}px;--l:${r.l}px;animation:reveal .9s cubic-bezier(.76,0,.18,1) both`}
-function rModal(){
-  const el=$("#modal");
-  const rv=revealRect;revealRect=null;
-  if(!modal){el.innerHTML="";return}
-  const p=S.products.find(x=>x.id===modal);
-  el.innerHTML=`<div class="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(p.name)}" style="${rv?revealStyle(rv):""}">
-  ${art(p,true)}
-  <h2 style="font:700 28px 'Inter Tight',system-ui,sans-serif;margin:12px 0 2px">${esc(p.name)}</h2>
-  <p class="muted">${esc(p.cat)} · ${esc(p.color)}</p>
-  <p class="pr" style="font-size:18px">${money(p.price)} ${p.mrp>p.price?`<s class="muted">${money(p.mrp)}</s>`:""}</p>
-  <label style="margin-top:14px">Choose size (required)</label>
-  <div class="sizes">${SIZES.map(s=>`<button aria-pressed="${msel===s}" data-a="size" data-v="${s}">${s}</button>`).join("")}</div>
-  ${err?`<p class="err" style="margin-top:8px">${esc(err)}</p>`:""}
-  <button class="btn" style="width:100%;margin-top:16px" data-a="add">Add to bag</button>
-  <button class="ghost" style="width:100%;margin-top:8px" data-a="close">Close</button>
-  </div></div>`;
-}
-
-const PAYLABEL={COD:"Cash on Delivery (COD)",UPI:"UPI / QR Payment (Instant)",CARD:"Card / NetBanking (Online Payment)"};
-function payOpt(v){const on=draft.pay===v;return `<label style="font-weight:600;display:flex;gap:10px;align-items:center;min-height:48px;padding:0 12px;margin:0 0 8px;border:1px solid ${on?"var(--ink)":"var(--line)"};border-radius:8px;background:${on?"#fff":"none"};cursor:pointer"><input type="radio" name="pay" value="${v}" style="width:auto;margin:0" ${on?"checked":""}> ${PAYLABEL[v]}</label>`}
-function upiBox(){return `<div class="box" style="background:#fff"><p class="muted" style="margin:0 0 8px">Pay to UPI ID 9699962260@ybl (Akash Manchalwar):</p><div class="row"><b>9699962260@ybl</b><span class="pill">Instant</span></div><img src="/_blob/fa585f1a8e78c404d29feea3303102e1" alt="PhonePe QR for 9699962260@ybl" style="width:220px;max-width:100%;display:block;margin:12px auto;border-radius:8px"><p class="muted" style="text-align:center;margin:0">Scan with any UPI app and pay the total, then tap "Pay & Place Order".</p></div>`}
-function cardBox(){return `<div class="box" style="background:#fff"><p class="muted" style="margin:0 0 8px">Pay by net banking or card (demo, no real charge). Payments go to 9699962260:</p><div class="row" style="flex-wrap:wrap;gap:8px;justify-content:flex-start">${["HDFC","ICICI","SBI","Axis"].map(b=>`<span class="pill">${b}</span>`).join("")}</div></div>`}
-
-/* ---------- Cart and checkout ---------- */
-function vCart(){
-  if(!S.cart.length)return `<div class="empty-cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg><h3>Your bag is empty</h3><p class="muted">Find something you love. Pieces you add will wait here.</p><button class="btn" data-a="tab" data-v="store">Start shopping</button></div>`;
-  const items=itemsFromCart(),t=totals(items);
-  const lines=items.map(i=>`<div class="box"><div class="row"><div><b>${esc(i.name)}</b><p class="muted" style="margin:2px 0 0">Size ${esc(i.size)} · ${money(i.price)}</p></div><b>${money(i.price*i.qty)}</b></div>
-  <div class="row" style="margin-top:10px"><div><button class="ghost" data-a="qty" data-id="${i.id}" data-s="${i.size}" data-d="-1" aria-label="Decrease">−</button> <b style="margin:0 8px">${i.qty}</b> <button class="ghost" data-a="qty" data-id="${i.id}" data-s="${i.size}" data-d="1" aria-label="Increase">+</button></div>
-  <button class="ghost" data-a="rm" data-id="${i.id}" data-s="${i.size}">Hatao</button></div></div>`).join("");
-  return `${lines}
-  <div class="box"><div class="row"><span>Subtotal</span><span>${money(t.sub)}</span></div>
-  ${t.save?`<div class="row ok"><span>You save</span><span>${money(t.save)}</span></div>`:""}
-  <div class="row"><span>Delivery</span><span>${t.del?money(t.del):"Free"}</span></div>
-  <div class="row" style="font-weight:700;font-size:17px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px"><span>Total</span><span>${money(t.total)}</span></div>
-  ${t.del?`<p class="muted" style="margin:6px 0 0">${money(FREE-t.sub)} more to get free delivery.</p>`:""}</div>
-  <form id="co" class="box" novalidate>
-    <label>Full name</label><input name="name" value="${esc(draft.name)}" autocomplete="name">
-    <label>Mobile number</label><input name="phone" value="${esc(draft.phone)}" inputmode="numeric" maxlength="13" autocomplete="tel">
-    <label>Full address</label><textarea name="address" rows="3" autocomplete="street-address">${esc(draft.address)}</textarea>
-    <label>Payment method (required)</label>
-    ${payOpt("COD")}
-    ${payOpt("UPI")}
-    ${payOpt("CARD")}
-    ${draft.pay==="UPI"?upiBox():""}${draft.pay==="CARD"?cardBox():""}
-    ${err&&view==="cart"?`<p class="err" style="margin-top:10px">${esc(err)}</p>`:""}
-    <button class="btn" style="width:100%;margin-top:12px">${draft.pay==="COD"?"Place order":"Pay & Place Order"} ${money(t.total)}</button>
-  </form>`;
-}
-function vConfirm(){
-  if(!last){view="store";return vStore()}
-  const o=last;
-  const msg=`Dhaga order ${o.id} is confirmed. Total ${money(o.total)}, payment ${o.pay}.`;
-  return `<div class="box" style="text-align:center;padding:24px 14px">
-  <p class="muted" style="margin:0">Order ID</p>
-  <p style="font:600 34px 'Inter Tight',system-ui,sans-serif;margin:4px 0 8px">${o.id}</p>
-  <p style="margin:0">Total ${money(o.total)} · ${o.pstatus==="COD Pending"?"COD, pay on delivery":o.pstatus==="Verification Pending"?"Payment verification pending, we will confirm shortly":"Payment received"}${o.ref&&o.ref.startsWith("TEST")?" (test mode, no live gateway)":o.ref?" · Ref "+o.ref:""}</p>
-  <a class="btn" style="display:block;margin-top:18px;line-height:44px;text-decoration:none;color:var(--paper)" href="${adminWaUrl(o)}" target="_blank" rel="noopener">Send order to Dhaga on WhatsApp</a><a class="ghost" style="display:block;margin-top:10px;line-height:42px;text-decoration:none;color:var(--ink);text-align:center" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Share on WhatsApp</a>
-  <button class="ghost" style="width:100%;margin-top:10px" data-a="tab" data-v="store">Continue shopping</button>
-  </div>`;
-}
-
-/* ---------- Track and support ---------- */
-function statusIdx(s){return {Placed:0,Confirmed:1,Shipped:2,Delivered:4,"Return Requested":4,Returned:4}[s]??0}
-function timelineHtml(o){
-  const steps=["Order Placed","Packed","Shipped","Out for Delivery","Delivered"];
-  const cur=statusIdx(o.status),base=new Date(o.date);
-  return `<ol class="tl">${steps.map((s,i)=>{
-    const d=new Date(base);d.setDate(d.getDate()+i);
-    const cls=i<cur?"done":i===cur?"done cur":"";
-    return `<li class="${cls}">${s}${i<=cur?`<small>${d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</small>`:""}</li>`;
-  }).join("")}</ol>`;
-}
-function courierHtml(o){
-  if(statusIdx(o.status)<2)return '<p class="muted" style="margin:4px 0">Tracking details will appear once the order ships.</p>';
-  const C=["Delhivery","BlueDart","Ekart Logistics"];
-  const h=[...o.id].reduce((s,c)=>(s*31+c.charCodeAt(0))%1e9,7);
-  return `<p style="margin:6px 0">Courier: <b>${C[h%3]}</b> · AWB <b>${String(h*7919%1e10).padStart(10,"0")}</b> <span class="muted">(sample)</span></p>`;
-}
-function vTrack(){
-  const key=tq.trim().toUpperCase(),ph=normP(tq);
-  const found=tq.trim()?S.orders.filter(o=>o.id===key||(ph.length===10&&o.phone===ph)):[];
-  const res=found.length?found.map(o=>{
-    const ret=S.returns.find(r=>r.order===o.id);
-    const canReturn=o.status==="Delivered"&&!ret;
-    return `<div class="box"><div class="row"><b>${o.id}</b><span class="pill">${o.status}</span></div>
-    <p class="muted" style="margin:4px 0">${fmtD(o.date)} · ${o.items.map(i=>esc(i.name)+" ("+i.size+" × "+i.qty+")").join(", ")}</p>
-    <p style="margin:4px 0">Total ${money(o.total)} · Payment ${o.pay} (${o.pstatus})</p>
-    ${timelineHtml(o)}${courierHtml(o)}
-    ${ret?`<p class="muted">Return/exchange: ${ret.status}</p>`:""}
-    ${canReturn?`<button class="ghost" data-a="ropen" data-id="${o.id}">Request return or exchange</button>`:""}
-    ${canReturn&&topen===o.id?`<form id="rq" data-oid="${o.id}" style="margin-top:10px">
-      <label>What do you need?</label>
-      <select name="type"><option>Return</option><option>Exchange</option></select>
-      <label>Reason</label><textarea name="reason" rows="2" placeholder="e.g. size is too small"></textarea>
-      <button class="btn" style="width:100%">Send request</button></form>`:""}
-    </div>`;
-  }).join(""):(tq.trim()?`<p class="err">No order found for this ID or number.</p>`:"");
-  return `<div class="box"><form id="trk"><label>Order ID or mobile number</label>
-    <input name="q" id="tq" value="${esc(tq)}" placeholder="DHG-20411 or 98xxxxxxxx">
-    <button class="btn" style="width:100%">Search</button></form></div>
-  ${res}
-  <div class="box"><b>Support ticket</b><form id="tk" style="margin-top:10px">
-    <label>Name</label><input name="name" required>
-    <label>Mobile number</label><input name="phone" inputmode="numeric" maxlength="13" required>
-    <label>Order ID (optional)</label><input name="order" placeholder="DHG-20411">
-    <label>What's the issue?</label><select name="issue"><option>Delivery Delay</option><option>Wrong Item</option><option>Damaged Item</option><option>Size Issue</option><option>Payment Issue</option><option>Other</option></select>
-    <label>Message</label><textarea name="msg" rows="3" required></textarea>
-    <button class="btn" style="width:100%">Send ticket</button></form></div>`;
-}
-
-/* ---------- Admin ---------- */
-const ADMIN_USER="admin",ADMIN_PASS="dhaga@admin";
-function isAdmin(){try{return localStorage.getItem("dhaga_admin")==="1"}catch(e){return false}}
-function vLogin(){return `<form id="login" class="box" style="max-width:420px;margin:24px auto"><p class="lbl" style="margin:0 0 10px">Admin sign in</p><label>Username</label><input name="user" autocomplete="username" required><label>Password</label><input name="pass" type="password" autocomplete="current-password" required><button class="btn" style="width:100%">Sign in</button></form>`}
-function vAdmin(){ if(!isAdmin())return vLogin();
-  const k=kpis();
-  const tabs=[["orders","Orders"],["alerts","Alerts ("+(S.notes||[]).filter(x=>!x.read).length+")"],["products","Products"],["returns","Returns ("+k.pend+")"],["customers","Customers"],["tickets","Tickets ("+S.tickets.filter(t=>t.status==="Open").length+")"],["add","Add product"]];
-  let panel="";
-  if(adm==="orders"){
-    panel=`<div class="scroll"><table><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr>${S.orders.map(o=>{
-      const opts=STATUS.includes(o.status)?STATUS:[...STATUS,o.status];
-      return `<tr><td>${o.id}<br><span class="muted">${fmtD(o.date)}</span></td><td>${esc(o.name)}<br><span class="muted">${o.pay} · ${o.pstatus}</span></td><td>${money(o.total)}</td>
-      <td><select class="mini st-${o.status.replace(/ /g,"")}" data-os="${o.id}" aria-label="Status for ${o.id}">${opts.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>${o.pstatus==="Verification Pending"?`<button class="ghost" data-a="markpaid" data-id="${o.id}" style="min-height:32px;margin-top:4px">Mark Paid</button>`:""}</td></tr>`}).join("")}</table></div>`;
-  } else if(adm==="alerts"){
-    panel=(S.notes||[]).slice().reverse().map(n=>`<div class="box"><div class="row"><b>${esc(n.orderId)}</b><span class="muted">${fmtT(n.date)}</span></div><p style="margin:4px 0">${esc(n.name)} · ${money(n.total)} · ${esc(n.pay)}</p><button class="btn" style="width:100%;margin-top:8px" data-a="wa" data-id="${esc(n.id)}">Send WhatsApp Alert</button></div>`).join("")||'<p class="muted">No new order alerts yet.</p>';
-  } else if(adm==="products"){
-    panel=S.products.map(p=>`<form class="box" data-pid="${p.id}"><div class="row"><b>${esc(p.name)}</b><span class="row" style="gap:8px">${p.img?`<img src="${p.img}" alt="" style="width:40px;height:50px;object-fit:cover;border-radius:6px">`:`<span class="pill">Illustration</span>`}<button type="button" class="ghost" data-a="pdel" data-id="${p.id}" style="color:var(--red);min-height:36px">${delArm===p.id?"Confirm delete":"Delete"}</button></span></div><label style="margin-top:8px">Photo URL (https://, clear photo)</label><input name="img" value="${esc(p.img)}" placeholder="https://…"><label style="margin-top:8px">Or pick from gallery</label><input type="file" accept="image/*" data-pfile="${p.id}"><button class="ghost">Save photo</button></form>`).join("");
-  } else if(adm==="returns"){
-    panel=S.returns.length?S.returns.slice().reverse().map(r=>`<div class="box"><div class="row"><b>${r.id} · ${r.order}</b><span class="pill">${r.status}</span></div>
-      <p style="margin:4px 0">${esc(r.name)} · ${r.type} · ${money(r.refund)}</p><p class="muted" style="margin:0">${esc(r.reason)}</p>
-      ${r.status==="Requested"?`<div class="row" style="margin-top:10px"><button class="btn" data-a="ret" data-id="${r.id}" data-v="ok">${r.type==="Return"?"Approve & Refund":"Approve exchange"}</button><button class="ghost" data-a="ret" data-id="${r.id}" data-v="no">Reject</button></div>`:""}</div>`).join(""):'<p class="muted">No return requests.</p>';
-  } else if(adm==="customers"){
-    panel=`<div class="scroll"><table><tr><th>Customer</th><th>Orders</th><th>Spent</th></tr>${customers().map(c=>`<tr><td>${esc(c.name)}<br><span class="muted">${c.phone}</span><br><span class="muted">${esc(c.addr)}</span></td><td>${c.n}</td><td>${money(c.spent)}</td></tr>`).join("")}</table></div>`;
-  } else if(adm==="tickets"){
-    panel=S.tickets.slice().reverse().map(t=>`<div class="box"><div class="row"><b>${t.id} · ${esc(t.issue)}</b><span class="pill">${t.status}</span></div>
-      <p style="margin:4px 0">${esc(t.name)} · ${t.phone}${t.order?" · "+esc(t.order):""}</p><p class="muted" style="margin:0">${esc(t.msg)}</p>
-      ${t.status==="Open"?`<button class="ghost" style="margin-top:10px" data-a="res" data-id="${t.id}">Mark resolved</button>`:""}</div>`).join("")||'<p class="muted">No tickets.</p>';
-  } else {
-    panel=`<form id="ap" class="box">
-      <label>Name</label><input name="name" required>
-      <label>Category</label><select name="cat">${CATS.map(c=>`<option>${c}</option>`).join("")}</select>
-      <div class="row" style="gap:10px"><div style="flex:1"><label>Selling price (₹)</label><input name="price" type="number" min="1" required></div><div style="flex:1"><label>MRP (₹)</label><input name="mrp" type="number" min="1" required></div></div>
-      <label>Color</label><input name="color" required>
-      <label>Stock (per size)</label><input name="stock" type="number" min="0" value="20" required>
-      <label>Image URL (optional)</label><input name="img" placeholder="https://...">
-      <button class="btn" style="width:100%">Add product</button></form>`;
-  }
-  return `<div class="row" style="margin-bottom:10px"><span class="muted">Signed in as admin</span><button class="ghost" data-a="logout">Sign out</button></div><div class="kpis">
-    <div class="box kpi"><span>Gross revenue</span><b>${money(k.gross)}</b></div>
-    <div class="box kpi"><span>Returns / refunds</span><b style="color:#B83B3B">${money(k.refunds)}</b></div>
-    <div class="box kpi"><span>Net revenue</span><b style="color:#2E6F40">${money(k.net)}</b></div>
-    <div class="box kpi"><span>COD pending</span><b>${money(k.cod)}</b></div><div class="box kpi"><span>Total orders</span><b>${k.n}</b></div></div>
-  <div class="seg">${tabs.map(([v,l])=>`<button class="chip" aria-pressed="${adm===v}" data-a="adm" data-v="${v}">${l}</button>`).join("")}</div>
-  ${panel}`;
-}
-
-/* ---------- Render and actions ---------- */
-let shelfIdx=0;
-function vShelf(){
-  const L=S.products;
-  if(!L.length)return '<p class="muted">No products yet. Add some from Admin.</p>';
-  const cards=L.map((p,i)=>`<button class="sc" data-a="shelfclick" data-i="${i}" aria-label="${esc(p.name)}">${art(p)}</button>`).join("");
-  return `<section class="shelf" id="shelf"><div class="bgword" aria-hidden="true">DHAGA</div><div class="stage" id="stage">${cards}</div></section>
-  <div class="arrows"><div class="cap" id="cap"></div></div>
-  <div class="ruler"><span class="rline"></span><span class="rdot" id="rdot"></span>${CATS.map(c=>`<button class="rlab" data-a="rcat" data-rc="${c}">${c}</button>`).join("")}</div>`;
-}
-function vShelfView(){const h=vShelf();queueMicrotask(paintShelf);return h}
-function paintShelf(){
-  const L=S.products,st=$("#stage");
-  if(!st||!L.length)return;
-  shelfIdx=Math.max(0,Math.min(L.length-1,shelfIdx));
-  st.querySelectorAll(".sc").forEach((el,j)=>{
-    const r=j-shelfIdx,a=Math.abs(r);
-    el.style.transform=`translate3d(${r*150}px,${a*8}px,${-a*140}px) rotateY(${-r*30}deg) scale(${r?0.9:1})`;
-    el.style.zIndex=100-a;
-    el.style.visibility=a>3?"hidden":"visible";
-    el.classList.toggle("on",r===0);
-  });
-  const p=L[shelfIdx];
-  $("#cap").innerHTML=`<div class="cap-in"><h2>${esc(p.name)}</h2><p class="lbl">${esc(p.cat)} · ${esc(p.color)}</p><p class="pr">${money(p.price)}${p.mrp>p.price?` <s>${money(p.mrp)}</s>`:""}</p></div>`;
-  const ci=CATS.indexOf(p.cat);
-  $("#rdot").style.left=(ci<0?0:ci/(CATS.length-1)*100)+"%";
-  document.querySelectorAll("[data-rc]").forEach(b=>b.setAttribute("aria-current",b.dataset.rc===p.cat?"true":"false"));
-}
-document.addEventListener("keydown",e=>{
-  if(view!=="store"||modal||e.target.closest("input,textarea,select"))return;
-  if(e.key==="ArrowLeft"){shelfIdx--;paintShelf()}
-  else if(e.key==="ArrowRight"){shelfIdx++;paintShelf()}
-});
-let swiped=false,dragX=null;
-document.addEventListener("pointerdown",e=>{swiped=false;if(e.target.closest("#shelf"))dragX=e.clientX;else dragX=null});
-document.addEventListener("pointerup",e=>{
-  if(dragX===null)return;
-  const dx=e.clientX-dragX;dragX=null;
-  if(Math.abs(dx)>40&&view==="store"&&!modal){swiped=true;shelfIdx+=dx<0?1:-1;paintShelf()}
-});
-const VIEWS={store:vShelfView,cart:vCart,confirm:vConfirm,track:vTrack,admin:vAdmin};
-function render(){
-  const n=S.cart.reduce((s,l)=>s+l.qty,0);
-  $("#cnt").textContent=n?n+" items in bag":"";
-  const un=(S.notes||[]).filter(x=>!x.read).length;const nb=$("#nbadge");if(nb){nb.textContent=un;nb.hidden=!un}
-  const top=(note?`<p class="box ok">${esc(note)}</p>`:"")+(err&&view!=="cart"&&!modal?`<p class="box err">${esc(err)}</p>`:"");
-  note="";
-  if(view!=="cart"&&!modal)err="";
-  const app=$("#app");
-  app.innerHTML=top+VIEWS[view]();
-  if(slideDir){app.classList.remove("sl-r","sl-l");void app.offsetWidth;app.classList.add(slideDir>0?"sl-r":"sl-l");slideDir=0}
-  document.querySelectorAll(".tabs button").forEach(b=>{
-    const on=b.dataset.v===view||(view==="confirm"&&b.dataset.v==="cart");
-    b.setAttribute("aria-current",on?"page":"false");
-  });
-  rModal();
-}
-function toastMsg(m){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
-function fmtT(s){return new Date(s).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
-function waMessage(n){const o=S.orders.find(x=>x.id===n.orderId);const items=o?o.items.map(i=>`${i.name} (${i.size}) x${i.qty}`).join(", "):"";return `Hi ${n.name}, thank you for shopping with Dhaga!\nOrder ID: ${n.orderId}\nItems: ${items}\nAmount: ${money(n.total)}\nPayment: ${n.pay}\nWe will update you when it ships.`}
-const ADMIN_WA="919699962260";
-function adminWaUrl(o){const items=o.items.map(i=>`${i.name} (${i.size}) x${i.qty}`).join(", ");const msg=`New order ${o.id} on Dhaga\nName: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\nItems: ${items}\nAmount: ${money(o.total)}\nPayment: ${o.pay}`;return "https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(msg)}
-function finishOrder(name,phone,addr,items,t,pstatus,ref){
-  const need={};
-  items.forEach(i=>{need[i.id]=(need[i.id]||0)+i.qty});
-  const order={id:uid("DHG-"),name,phone,address:addr,items,...t,pay:PAYLABEL[draft.pay],pstatus,ref,status:"Placed",date:new Date().toISOString()};
-  S.products.forEach(p=>{if(need[p.id])p.stock-=need[p.id]});
-  S.orders.push(order);S.cart=[];
-  S.notes=S.notes||[];
-  S.notes.push({id:order.id,orderId:order.id,name,phone,total:order.total,pay:order.pay,date:order.date,read:false});
-  toastMsg("New Order "+order.id+" received - "+money(order.total));
-  last=order;err="";view="confirm";slideDir=1;
-  try{window.open(adminWaUrl(order),"_blank","noopener")}catch(e){}
-  save();render();window.scrollTo(0,0);
-}
-function payWithRazorpay(name,phone,addr,items,t){
-  const rz=new window.Razorpay({
-    key:RAZORPAY_KEY_ID,amount:Math.round(t.total*100),currency:"INR",name:"Dhaga",description:"Clothing order",
-    prefill:{name,contact:phone},theme:{color:"#2C2520"},
-    handler:res=>finishOrder(name,phone,addr,items,t,"Paid",res.razorpay_payment_id),
-    modal:{ondismiss:()=>{err="Payment was cancelled. Your bag is unchanged.";render()}}
-  });
-  rz.open();
-}
-function pickPhoto(id,file){
-  if(!file)return;
-  if(!/^image\//.test(file.type)){note="";err="Please choose an image file.";render();return}
-  const r=new FileReader();
-  r.onload=()=>{
-    const im=new Image();
-    im.onload=()=>{
-      const k=Math.min(1,700/Math.max(im.width,im.height));
-      const c=document.createElement("canvas");
-      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-      const p=S.products.find(x=>x.id===id),prev=p.img;
-      p.img=c.toDataURL("image/jpeg",0.82);
-      try{localStorage.setItem(KEY,JSON.stringify(S));note="Photo saved from gallery.";err=""}
-      catch(e){p.img=prev;note="";err="Photo is too large to save. Try a smaller image."}
-      render();
-    };
-    im.onerror=()=>{err="Could not read this image.";render()};
-    im.src=r.result;
-  };
-  r.readAsDataURL(file);
-}
-function go(v){const o=["store","cart","track","admin"];slideDir=o.indexOf(v)-o.indexOf(view);view=v;err="";modal=null;render();window.scrollTo(0,0)}
-
-function placeOrder(form){
-  const name=draft.name.trim(),phone=normP(draft.phone),addr=draft.address.trim();
-  if(name.length<2)return err="Please enter your full name.";
-  if(!/^[6-9]\d{9}$/.test(phone))return err="Enter a valid 10-digit mobile number.";
-  if(addr.length<8)return err="Please enter your full address.";
-  if(!S.cart.length)return err="Your bag is empty.";
-  const need={};
-  S.cart.forEach(l=>need[l.id]=(need[l.id]||0)+l.qty);
-  for(const id in need){if(!stockOk(id,need[id])){const p=S.products.find(x=>x.id===id);return err=`${p.name} does not have that many pieces in stock.`}}
-  const items=itemsFromCart(),t=totals(items);
-  if(draft.pay!=="COD"&&RAZORPAY_KEY_ID&&window.Razorpay){payWithRazorpay(name,phone,addr,items,t);return false}
-  const order={id:uid("DHG-"),name,phone,address:addr,items,...t,pay:PAYLABEL[draft.pay],
-    pstatus:draft.pay==="COD"?"COD Pending":"Verification Pending",ref:draft.pay==="COD"?"":"TEST-"+Date.now().toString(36).toUpperCase(),status:"Placed",date:new Date().toISOString()};
-  S.products.forEach(p=>{if(need[p.id])p.stock-=need[p.id]});
-  S.orders.push(order);
-  S.cart=[];
-  last=order;err="";view="confirm";slideDir=1;try{window.open(adminWaUrl(order),"_blank","noopener")}catch(e){}S.notes=S.notes||[];S.notes.push({id:order.id,orderId:order.id,name:order.name,phone:order.phone,total:order.total,pay:order.pay,date:order.date,read:false});toastMsg("New Order "+order.id+" received - "+money(order.total));save();render();window.scrollTo(0,0);
-}
-
-document.addEventListener("click",e=>{
-  if(e.target.classList.contains("overlay")){modal=null;err="";rModal();return}
-  const t=e.target.closest("[data-a]");
-  if(!t)return;
-  const a=t.dataset.a;
-  if(a==="tab"){go(t.dataset.v);return}
-  if(a==="cat"){cat=t.dataset.v;render();return}
-  if(a==="open"){modal=t.dataset.id;msel=null;err="";rModal();return}
-  if(a==="close"){modal=null;err="";rModal();return}
-  if(a==="size"){msel=t.dataset.v;err="";rModal();return}
-  if(a==="add"){
-    if(!msel){err="Please choose a size first.";rModal();return}
-    const inBag=S.cart.filter(l=>l.id===modal).reduce((s,l)=>s+l.qty,0);
-    if(!stockOk(modal,inBag+1)){err="This product is out of stock.";rModal();return}
-    const ex=S.cart.find(l=>l.id===modal&&l.size===msel);
-    if(ex)ex.qty++;else S.cart.push({id:modal,size:msel,qty:1});
-    const p=S.products.find(x=>x.id===modal);
-    modal=null;err="";note=p.name+" ("+msel+") added to bag.";
-    save();render();return;
-  }
-  if(a==="qty"){
-    const l=S.cart.find(x=>x.id===t.dataset.id&&x.size===t.dataset.s);
-    const next=l.qty+(+t.dataset.d);
-    if(next<1)return;
-    if(!stockOk(l.id,next)){err="Not enough stock.";render();return}
-    err="";l.qty=next;save();render();return;
-  }
-  if(a==="rm"){S.cart=S.cart.filter(x=>!(x.id===t.dataset.id&&x.size===t.dataset.s));save();render();return}
-  if(a==="ropen"){topen=t.dataset.id;render();return}
-  if(a==="adm"){adm=t.dataset.v;delArm=null;if(adm==="alerts")(S.notes||[]).forEach(n=>n.read=true);save();render();return}
-  if(a==="ret"){
-    const r=S.returns.find(x=>x.id===t.dataset.id);
-    const o=S.orders.find(x=>x.id===r.order);
-    if(t.dataset.v==="ok"){
-      if(r.type==="Return"){
-        r.status="Refunded";o.status="Returned";o.pstatus="Refunded";
-        o.items.forEach(i=>{const p=S.products.find(x=>x.id===i.id);if(p)p.stock+=i.qty});
-        note="Refund processed: "+money(r.refund);
-      }else{r.status="Approved";o.status="Delivered";note="Exchange approved."}
-    }else{r.status="Rejected";o.status="Delivered";note="Return rejected."}
-    save();render();return;
-  }
-  if(a==="shelf"){shelfIdx+=+t.dataset.v;paintShelf();return}
-  if(a==="shelfclick"){if(swiped){swiped=false;return}const i=+t.dataset.i;if(i===shelfIdx){const b=t.getBoundingClientRect();revealRect={t:b.top,l:b.left,r:innerWidth-b.right,b:innerHeight-b.bottom};modal=S.products[i].id;msel=null;err="";rModal()}else{shelfIdx=i;paintShelf()}return}
-  if(a==="rcat"){const i=S.products.findIndex(x=>x.cat===t.dataset.rc);if(i>=0){shelfIdx=i;paintShelf()}return}
-  if(a==="markpaid"){const o=S.orders.find(x=>x.id===t.dataset.id);if(o){o.pstatus="Paid";note="Payment marked paid for "+o.id+".";save();render()}return}
-  if(a==="wa"){const n=(S.notes||[]).find(x=>x.id===t.dataset.id);if(n)window.open("https://wa.me/91"+normP(n.phone)+"?text="+encodeURIComponent(waMessage(n)),"_blank","noopener");return}
-  if(a==="logout"){try{localStorage.removeItem("dhaga_admin")}catch(e){}note="Signed out.";render();return}
-  if(a==="pdel"){
-    const id=t.dataset.id;
-    if(delArm!==id){delArm=id;render();return}
-    const gone=S.products.find(x=>x.id===id);
-    S.products=S.products.filter(x=>x.id!==id);
-    S.cart=S.cart.filter(l=>l.id!==id);
-    delArm=null;save();note=(gone?gone.name:"Product")+" deleted.";render();return;
-  }
-  if(a==="res"){
-    const tk=S.tickets.find(x=>x.id===t.dataset.id);tk.status="Resolved";
-    note="Ticket "+tk.id+" resolved.";save();render();return;
-  }
-});
-document.addEventListener("input",e=>{
-  const el=e.target;
-  if(el.id==="q"){q=el.value;$("#grid").innerHTML=grid();return}
-  if(el.form&&el.form.id==="co"&&el.name in draft){draft[el.name]=el.value}
-});
-document.addEventListener("change",e=>{
-  const el=e.target;
-  if(el.dataset.pfile){pickPhoto(el.dataset.pfile,el.files[0]);return}
-  if(el.dataset.os){
-    const o=S.orders.find(x=>x.id===el.dataset.os);
-    o.status=el.value;
-    if(o.status==="Delivered"&&o.pstatus==="COD Pending")o.pstatus="Paid";
-    note="Order "+o.id+" status updated to "+o.status+".";
-    save();render();return;
-  }
-  if(el.name==="pay"&&el.form&&el.form.id==="co"){draft.pay=el.value;render()}
-});
-document.addEventListener("submit",e=>{
-  e.preventDefault();
-  const f=e.target,fd=new FormData(f);
-  if(f.id==="login"){if(fd.get("user")===ADMIN_USER&&fd.get("pass")===ADMIN_PASS){try{localStorage.setItem("dhaga_admin","1")}catch(e){}note="Signed in.";err=""}else{err="Wrong username or password."}render();return}
-  if(f.dataset.pid){const p=S.products.find(x=>x.id===f.dataset.pid);p.img=String(fd.get("img")||"").trim();note=p.img?"Photo saved.":"Photo removed. Illustration will show.";save();render();return}
-  if(f.id==="co"){if(placeOrder(f))render();return}
-  if(f.id==="trk"){tq=fd.get("q")||"";topen=null;render();return}
-  if(f.id==="rq"){
-    const reason=String(fd.get("reason")||"").trim();
-    if(reason.length<5){err="Please describe the reason in more detail.";render();return}
-    const oid=f.dataset.oid,o=S.orders.find(x=>x.id===oid);
-    S.returns.push({id:uid("RET-"),order:oid,name:o.name,type:fd.get("type"),reason,refund:o.total,status:"Requested",date:new Date().toISOString()});
-    o.status="Return Requested";topen=null;err="";note="Request sent.";save();render();return;
-  }
-  if(f.id==="tk"){
-    const msg=String(fd.get("msg")||"").trim(),phone=normP(fd.get("phone"));
-    if(!String(fd.get("name")||"").trim()||!/^[6-9]\d{9}$/.test(phone)||msg.length<5){note="";err="Enter name, a valid mobile number and a message.";render();return}
-    const id=uid("TKT-");
-    S.tickets.push({id,order:String(fd.get("order")||"").trim().toUpperCase(),name:String(fd.get("name")).trim(),phone,issue:fd.get("issue"),msg,status:"Open",date:new Date().toISOString()});
-    err="";save();note="Ticket created: "+id;render();return;
-  }
-  if(f.id==="ap"){
-    const price=+fd.get("price"),mrp=+fd.get("mrp");
-    if(!fd.get("name")||price<1||mrp<price){note="";err="Check prices. MRP cannot be less than the selling price.";render();return}
-    S.products.push({id:uid("P"),name:String(fd.get("name")).trim(),cat:fd.get("cat"),price,mrp,color:String(fd.get("color")).trim(),stock:+fd.get("stock")||0,img:String(fd.get("img")||"").trim()});
-    err="";save();note="Product added.";adm="products";render();return;
-  }
-});
-load();
-render();
-</script>
-</body>
-</html>
+  const l=S.products.filter(p=>(cat==="All"||p.cat===cat)&&
