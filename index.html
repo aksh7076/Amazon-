@@ -159,26 +159,31 @@ function mkOrder(products,o){
   return {id:o.id,name:o.name,phone:o.phone,address:o.addr,items,...t,pay:o.pay,
     pstatus:o.pay==="Online"||o.status==="Delivered"?"Paid":"Pending",status:o.status,date:ago(o.days)};
 }
-function seed(){
+  function seed(){
   const products=[
-    ["P1","Hand-Block Cotton Kurta","Ethnic",1299,1999,"Indigo","1583391733956-6c78276477e2"],
-    ["P2","Chikankari Anarkali Set","Ethnic",2499,3499,"Ivory","1490481651871-ab68de25d43d"],
-    ["P3","Printed Rayon Maxi Dress","Women",1499,2299,"Teal","1515886657613-9f3515b0c78f"],
-    ["P4","Flared Palazzo Pants","Women",999,1499,"Beige","1594633312681-425c7b97ccd1"],
-    ["P5","Slim Fit Linen Shirt","Men",1099,1699,"Cream","1602810318383-e386cc2a3ccf"],
-    ["P6","Stretch Denim Jeans","Men",1799,2499,"Dark Blue","1541099649105-f69ad21f3246"],
-    ["P7","Heavyweight Hoodie","Streetwear",1399,1899,"Grey","1556821840-3a63f95609a7"],
-    ["P8","Oversized Graphic Tee","Streetwear",599,899,"Black","1521572163474-6864f9cf17ab"],
-    ["P9","Cargo Joggers","Streetwear",1299,1799,"Olive","1552374196-1ab2a1c593e8"],
-    ["P10","Quilted Bomber Jacket","Men",2199,2999,"Olive","1551028719-00167b16eac5"]
-  ].map(([id,name,cat,price,mrp,color])=>({id,name,cat,price,mrp,color,img:"",stock:20}));
+    ["P1","Oversized Graphic Tee","Streetwear",599,899,"Black","image/IMG_7188e3f4-dc1c-42cc-aef1-6a4eeaee9016.jpg"],
+    ["P2","Chikankari Anarkali Set","Ethnic",2499,3499,"Ivory","image/IMG_308057c1-b7f1-465f-941b-36cd72cce357.jpg"],
+    ["P3","Striped Tunic & Wide Palazzo Set","Ethnic",1699,2399,"Charcoal & Maroon","image/IMG_43b47d1a-d73a-4b98-a4b3-37e7cf295286.jpg"],
+    ["P4","Printed Tiered Maxi Kurti","Ethnic",1899,2699,"Black","image/IMG_552821f2-c840-4733-b713-fc7fc18a90b5.jpg"],
+    ["P5","Slim Fit Linen Shirt","Men",1099,1699,"Cream","image/IMG_7f233fd1-cf84-43ca-9f4a-fb4e9b379c2a.webp"],
+    ["P6","Heavyweight Drop-Shoulder Hoodie","Streetwear",1399,1899,"Grey","image/IMG_b068cbc0-ac01-4ce3-8b05-6061baa72e1e.jpg"],
+    ["P7","Cargo Joggers","Streetwear",1299,1799,"Olive","image/IMG_c02d2c50-dbaa-49b5-b408-5bedb2e55a1c.jpg"],
+    ["P8","Quilted Bomber Jacket","Men",2199,2999,"Olive","image/IMG_efccad9d-9d67-40e4-91f4-ede0455eade3.jpg"],
+    ["P9","Classic Festive Kurta Pyjama Set","Ethnic",1499,2199,"White","image/IMG_fa59694c-cf18-4258-b9c8-92976f27ee23.jpg"],
+    ["P10","Hand-Block Cotton Kurta","Ethnic",1299,1999,"Indigo","image/pexels-addy-bronzzz-264850064-17585738.jpg"]
+  ].map(([id,name,cat,price,mrp,color,img],i)=>({
+    id,name,cat,price,mrp,color,img,
+    stock:20,rating:(4.4+(i%5)*0.1).toFixed(1),sold:120+i*35,
+    sizes:["S","M","L","XL"],
+    desc:"Crafted for everyday wear with breathable fabric, clean stitching, and easy movement."
+  }));
   const orders=[
-    {id:"DHG-20411",name:"Priya Sharma",phone:"9876543210",addr:"14 MG Road, Pune 411001",lines:[["P1","M",1],["P8","L",2]],pay:"Online",status:"Delivered",days:20},
-    {id:"DHG-20427",name:"Rahul Verma",phone:"9812345678",addr:"B-22 Sector 62, Noida 201301",lines:[["P3","M",1]],pay:"COD",status:"Delivered",days:14},
-    {id:"DHG-20439",name:"Ananya Iyer",phone:"9943012345",addr:"7 Lake View Road, Chennai 600028",lines:[["P4","S",1],["P7","L",1]],pay:"Online",status:"Delivered",days:9},
-    {id:"DHG-20452",name:"Mohammed Imran",phone:"9700123456",addr:"45 Charminar Lane, Hyderabad 500002",lines:[["P6","L",2]],pay:"COD",status:"Shipped",days:3},
+    {id:"DHG-20411",name:"Priya Sharma",phone:"9876543210",addr:"14 MG Road, Pune 411001",lines:[["P2","M",1],["P1","L",1]],pay:"Online",status:"Delivered",days:20},
+    {id:"DHG-20427",name:"Rahul Verma",phone:"9812345678",addr:"B-22 Sector 62, Noida 201301",lines:[["P5","M",1]],pay:"COD",status:"Delivered",days:14},
+    {id:"DHG-20439",name:"Ananya Iyer",phone:"9943012345",addr:"7 Lake View Road, Chennai 600028",lines:[["P3","S",1],["P6","L",1]],pay:"Online",status:"Delivered",days:9},
+    {id:"DHG-20452",name:"Mohammed Imran",phone:"9700123456",addr:"45 Charminar Lane, Hyderabad 500002",lines:[["P7","L",2]],pay:"COD",status:"Shipped",days:3},
     {id:"DHG-20460",name:"Sneha Reddy",phone:"9848098480",addr:"302 Jubilee Hills, Hyderabad 500033",lines:[["P2","M",1]],pay:"Online",status:"Return Requested",days:10},
-    {id:"DHG-20471",name:"Karan Mehta",phone:"9898011223",addr:"21 Vastrapur, Ahmedabad 380015",lines:[["P10","L",1]],pay:"COD",status:"Placed",days:0}
+    {id:"DHG-20471",name:"Karan Mehta",phone:"9898011223",addr:"21 Vastrapur, Ahmedabad 380015",lines:[["P8","L",1]],pay:"COD",status:"Placed",days:0}
   ].map(o=>mkOrder(products,o));
   const sneha=orders.find(o=>o.id==="DHG-20460");
   return {
