@@ -267,7 +267,7 @@ function rModal(){
   </div></div>`;
 }
 
-const PAYLABEL={COD:"Cash on Delivery (COD)",UPI:"UPI / QR Payment (Instant)",CARD:"Card / NetBanking (Online Payment)"};
+const PAYLABEL={COD:"Cash on Delivery (COD)",UPI:"UPI / QR Payment (IMG_20261015_162016.jpg aur)",CARD:"Card / NetBanking (Online Payment)"};
 function payOpt(v){const on=draft.pay===v;return `<label style="font-weight:600;display:flex;gap:10px;align-items:center;min-height:48px;padding:0 12px;margin:0 0 8px;border:1px solid ${on?"var(--ink)":"var(--line)"};border-radius:8px;background:${on?"#fff":"none"};cursor:pointer"><input type="radio" name="pay" value="${v}" style="width:auto;margin:0" ${on?"checked":""}> ${PAYLABEL[v]}</label>`}
 function upiBox(){return `<div class="box" style="background:#fff"><p class="muted" style="margin:0 0 8px">Pay to UPI ID 9699962260@ybl (Akash Manchalwar):</p><div class="row"><b>9699962260@ybl</b><span class="pill">Instant</span></div><img src="/_blob/fa585f1a8e78c404d29feea3303102e1" alt="PhonePe QR for 9699962260@ybl" style="width:220px;max-width:100%;display:block;margin:12px auto;border-radius:8px"><p class="muted" style="text-align:center;margin:0">Scan with any UPI app and pay the total, then tap "Pay & Place Order".</p></div>`}
 function cardBox(){return `<div class="box" style="background:#fff"><p class="muted" style="margin:0 0 8px">Pay by net banking or card (demo, no real charge). Payments go to 9699962260:</p><div class="row" style="flex-wrap:wrap;gap:8px;justify-content:flex-start">${["HDFC","ICICI","SBI","Axis"].map(b=>`<span class="pill">${b}</span>`).join("")}</div></div>`}
@@ -361,7 +361,7 @@ function vTrack(){
 }
 
 /* ---------- Admin ---------- */
-const ADMIN_USER="admin",ADMIN_PASS="dhaga@admin";
+const ADMIN_USER="admin",ADMIN_PASS="Aksh@admin";
 function isAdmin(){try{return localStorage.getItem("dhaga_admin")==="1"}catch(e){return false}}
 function vLogin(){return `<form id="login" class="box" style="max-width:420px;margin:24px auto"><p class="lbl" style="margin:0 0 10px">Admin sign in</p><label>Username</label><input name="user" autocomplete="username" required><label>Password</label><input name="pass" type="password" autocomplete="current-password" required><button class="btn" style="width:100%">Sign in</button></form>`}
 function vAdmin(){ if(!isAdmin())return vLogin();
@@ -484,7 +484,7 @@ function finishOrder(name,phone,addr,items,t,pstatus,ref){
 function payWithRazorpay(name,phone,addr,items,t){
   const rz=new window.Razorpay({
     key:RAZORPAY_KEY_ID,amount:Math.round(t.total*100),currency:"INR",name:"Dhaga",description:"Clothing order",
-    prefill:{name,contact:phone},theme:{color:"#2C2520"},
+    prefill:{akashmanchalwar,contact:9699962260},theme:{color:"#2C2520"},
     handler:res=>finishOrder(name,phone,addr,items,t,"Paid",res.razorpay_payment_id),
     modal:{ondismiss:()=>{err="Payment was cancelled. Your bag is unchanged.";render()}}
   });
