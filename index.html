@@ -142,7 +142,6 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   let sbSession = null;
 sb.auth.getSession().then(({ data }) => { sbSession = data?.session || null; if (view === "admin") render(); });
 sb.auth.onAuthStateChange((_e, s) => { sbSession = s || null; if (view === "admin") render(); });
-</script>
 const KEY="dhaga_app_v6",DEL=79,FREE=999,SIZES=["S","M","L","XL"],STATUS=["Placed","Confirmed","Shipped","Delivered"],CATS=["Men","Women","Ethnic","Streetwear"];
 const RAZORPAY_KEY_ID="";
 const $=s=>document.querySelector(s);
