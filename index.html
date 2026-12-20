@@ -384,9 +384,10 @@ async function isAdmin() {
 async function adminLogout() {
   await sb.auth.signOut();
 }
-function isAdmin(){try{return localStorage.getItem("dhaga_admin")==="1"}catch(e){return false}}
-function vLogin(){return `<form id="login" class="box" style="max-width:420px;margin:24px auto"><p class="lbl" style="margin:0 0 10px">Admin sign in</p><label>Username</label><input name="user" autocomplete="username" required><label>Password</label><input name="pass" type="password" autocomplete="current-password" required><button class="btn" style="width:100%">Sign in</button></form>`}
-function vAdmin(){ if(!isAdmin())return vLogin();
+function vLogin(){return `<form id="login" class="box" style="max-width:420px;margin:24px auto"><p class="lbl" style="margin:0 0 10px">Admin sign in</p><label>Username</label><input name="user" autocomplete="username" required><label>Password</label><input name="pass" type="password" autocomplete="current-password" required><button class="btn" style="width:100%">Sign in</button></form>`
+    async function vAdmin(){
+  const ok = await isAdmin();
+  if (!ok) return vLogin();
   const k=kpis();
   const tabs=[["orders","Orders"],["alerts","Alerts ("+(S.notes||[]).filter(x=>!x.read).length+")"],["products","Products"],["returns","Returns ("+k.pend+")"],["customers","Customers"],["tickets","Tickets ("+S.tickets.filter(t=>t.status==="Open").length+")"],["add","Add product"]];
   let panel="";
