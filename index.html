@@ -140,8 +140,10 @@ select.mini{width:auto;margin:0;min-height:36px}
   const SUPABASE_URL = "https://ngqeusecclvehoksupwha.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ncWV1c2VjY2x2ZWhva3N1cHdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MjU4ODUsImV4cCI6MjExMzMwMTg4NX0._bdm1A33BomqHNmVe8nhDNHbPP-2oEORQ9GZ1LbxMmE";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  let sbSession = null
-  sb.auth.getSession().then(({ data }) => { sbSession = data?.session || null; if (view === "admin") render(); });
+let sbSession = null;
+sb.auth.getSession().then(({ data }) => { sbSession = data?.session || null; if (typeof render === "function" && view === "admin") render(); });
+sb.auth.onAuthStateChange((_e, s) => { sbSession = s || null; if (typeof render === "function" && view === "admin") render(); });
+  
 sb.auth.onAuthStateChange((_e, s) => { sbSession = s || null; if (view === "admin") render(); });
 const KEY="dhaga_app_v6",DEL=79,FREE=999,SIZES=["S","M","L","XL"],STATUS=["Placed","Confirmed","Shipped","Delivered"],CATS=["Men","Women","Ethnic","Streetwear"];
 const RAZORPAY_KEY_ID="";
@@ -633,10 +635,11 @@ document.addEventListener("change",e=>{
 });
 document.addEventListener("submit",e=>{
   e.preventDefault();
-  const f=e.target,fd=new FormData(f)
+  const f=e.target,fd=new FormData(f);
   if(f.id==="login"){const email=String(fd.get("email")||fd.get("user")||"").trim(),password=String(fd.get("password")||"");sb.auth.signInWithPassword({email,password}).then(({data,error})=>{if(error){err=error.message;render();return;}sbSession=data.session;err="";note="Logged in.";view="admin";render();});return;}
-  if(f.dataset.pid){const p=S.products.find(x=>x.id===f.dataset.pid);p.img=String(fd.get("img")||"").trim();note=p.img?"Photo saved.":"Photo removed. Illustration will show.";save();render();return}
-  if(f.id==="co"){if(placeOrder(f))render();return}
+  if(f.dataset.pid){const p=S.products.find(x=>x.id===f.dataset.pid);p.img=String(fd.get("img")||"").trim();note=p.img?"Photo saved.":"Photo removed. Illustration will show.";save();render();return;}
+  if(f.id==="co"){if(placeOrder(f))render();return;}
+  if(f.id==="trk"){tq=fd.get("q")||"";topen=null;render();return;}
   if(f.id==="trk"){tq=fd.get("q")||"";topen=null;render();return}
   if(f.id==="rq"){
     const reason=String(fd.get("reason")||"").trim();
