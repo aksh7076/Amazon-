@@ -367,7 +367,23 @@ function vTrack(){
 }
 
 /* ---------- Admin ---------- */
-const ADMIN_USER="admin",ADMIN_PASS="Aksh@123";
+    async function adminLogin(email, password) {
+  const { data, error } = await sb.auth.signInWithPassword({
+    email: email.trim(),
+    password
+  });
+  if (error) return { ok: false, msg: error.message };
+  return { ok: true, user: data.user };
+}
+
+async function isAdmin() {
+  const { data } = await sb.auth.getSession();
+  return Boolean(data.session);
+}
+
+async function adminLogout() {
+  await sb.auth.signOut();
+}
 function isAdmin(){try{return localStorage.getItem("dhaga_admin")==="1"}catch(e){return false}}
 function vLogin(){return `<form id="login" class="box" style="max-width:420px;margin:24px auto"><p class="lbl" style="margin:0 0 10px">Admin sign in</p><label>Username</label><input name="user" autocomplete="username" required><label>Password</label><input name="pass" type="password" autocomplete="current-password" required><button class="btn" style="width:100%">Sign in</button></form>`}
 function vAdmin(){ if(!isAdmin())return vLogin();
