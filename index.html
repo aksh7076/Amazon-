@@ -136,6 +136,7 @@ select.mini{width:auto;margin:0;min-height:36px}
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+  window.addEventListener("error", e => { document.body.insertAdjacentHTML("beforeend", "<pre style='background:#fee;color:#900;padding:12px;font-size:12px;white-space:pre-wrap;z-index:9999;position:relative'>ERR: " + e.message + " @ line " + e.lineno + "</pre>"); });
   const SUPABASE_URL = "https://ngqeusecclvehoksupwha.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ncWV1c2VjY2x2ZWhva3N1cHdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MjU4ODUsImV4cCI6MjExMzMwMTg4NX0._bdm1A33BomqHNmVe8nhDNHbPP-2oEORQ9GZ1LbxMmE";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
