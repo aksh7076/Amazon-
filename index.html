@@ -181,8 +181,8 @@ function toastMsg(m){const d=document.createElement("div");d.className="toast";d
 
 function vShelf(){
   const L=S.products;if(!L.length)return '<p class="muted">No products yet.</p>';
-  return `<section class="shelf" id="shelf"><div class="bgword">DHAGA</div><div class="stage" id="stage">${L.map((p,i)=>`<button class="sc" data-a="shelfclick" data-i="${i}">${art(p)}</button>`).join("")}</div></section>
-  <div class="arrows"><div class="cap" id="cap"></div></div>
+  return `<section class="shelf" id="shelf"><div class="bgword">DHAGA</div><div class="stage" id="stage">${L.map((p,i)=>`<button class="sc" data-a="shelfclick" data-i="${i}">${art(p)}</button>`).join("")}</div></sec
+  <div class="arrows"><button type="button" class="ghost" data-a="prev">←</button><div class="cap" id="cap"></div><button type="button" class="ghost" data-a="next">→</button></div> 
   <div class="ruler"><span class="rline"></span><span class="rdot" id="rdot"></span>${CATS.map(c=>`<button class="rlab" data-a="rcat" data-rc="${c}">${c}</button>`).join("")}</div>`;
 }
 function vShelfView(){const h=vShelf();queueMicrotask(paintShelf);return h;}
@@ -194,7 +194,11 @@ function paintShelf(){
   $("#cap").innerHTML=`<h2>${esc(p.name)}</h2><p class="muted">${esc(p.cat)} · ${esc(p.color)}</p><p class="pr">${money(p.price)}</p>`;
   const ci=CATS.indexOf(p.cat);$("#rdot").style.left=(ci<0?0:ci/(CATS.length-1)*100)+"%";
 }
-
+let dragX=0,dragging=false;
+function moveShelf(d){const L=S.products;if(!L.length)return;shelfIdx=(shelfIdx+d+L.length)%L.length;paintShelf();}
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#shelf"))return;dragging=true;dragX=e.clientX;});
+document.addEventListener("pointerup",e=>{if(!dragging)return;dragging=false;const dx=e.clientX-dragX;if(Math.abs(dx)>35)moveShelf(dx<0?1:-1);});
+  
 const PAYLABEL={COD:"Cash on Delivery (COD)",UPI:"UPI / QR Payment (Instant)",CARD:"Card / NetBanking (Online Payment)"};
 function payOpt(v){const on=draft.pay===v;return `<label style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid ${on?"var(--ink)":"var(--line)"};border-radius:8px;margin-bottom:8px"><input type="radio" name="pay" value="${v}" style="width:auto;margin:0" ${on?"checked":""}> ${PAYLABEL[v]}</label>`;}
 function upiBox(){return `<div class="box"><p class="muted">Pay to UPI ID <b>9699962260@ybl</b>:</p><img src="IMG_20261015_162016.jpg" alt="UPI QR" style="width:200px;max-width:100%;display:block;margin:10px auto;border-radius:8px"></div>`;}
@@ -282,6 +286,8 @@ document.addEventListener("click",async e=>{
   if(a==="tab"){view=t.dataset.v;err="";render();}
   else if(a==="shelfclick"){modal=S.products[+t.dataset.i]?.id||null;msel=null;err="";rModal();}
   else if(a==="rcat"){const i=S.products.findIndex(x=>x.cat===t.dataset.rc);if(i>=0){shelfIdx=i;paintShelf();}}
+    else if(a==="prev")moveShelf(-1);
+else if(a==="next")moveShelf(1);
   else if(a==="close"){modal=null;rModal();}
   else if(a==="size"){msel=t.dataset.v;err="";rModal();}
   else if(a==="add"){if(!msel){err="Choose a size.";rModal();return;}const ex=S.cart.find(x=>x.id===modal&&x.size===msel);if(ex)ex.qty++;else S.cart.push({id:modal,size:msel,qty:1});saveCart();modal=null;note="Added to bag.";render();}
